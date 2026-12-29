@@ -85,7 +85,12 @@ export function convertType(type: Type, buffer: string[], opts: ConversionOption
         return convertRecord(type, buffer, opts);
     } else if (isArrayType(type)) {
         // array, call recursively for the array element type
-        return convertType(type.items, buffer, opts) + "[]";
+        const items = convertType(type.items, buffer, opts);
+        // A union item type must be wrapped, otherwise `[]` only applies to the last member
+        if (type.items instanceof Array) {
+            return `Array<${items}>`;
+        }
+        return items + "[]";
     } else if (isMapType(type)) {
         // Dictionary of types, string as key
         return `{ [index:string]:${convertType(type.values, buffer, opts)} }`;
